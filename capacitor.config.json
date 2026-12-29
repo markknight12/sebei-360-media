@@ -1,0 +1,12 @@
+{
+  "appId": "media.sebei360.mobile",
+  "appName": "SEBEI 360 MEDIA",
+  "webDir": "www",
+  "server": {
+    "url": "",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

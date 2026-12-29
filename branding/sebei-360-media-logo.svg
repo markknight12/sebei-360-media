@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 460" role="img" aria-labelledby="title description">
+  <title id="title">SEBEI 360 MEDIA</title>
+  <desc id="description">A luminous digital globe in a gold orbit beside the SEBEI 360 MEDIA wordmark and the slogan One Network. Endless Possibilities.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#102b4b"/>
+      <stop offset="1" stop-color="#061222"/>
+    </linearGradient>
+    <radialGradient id="ocean" cx=".35" cy=".28" r=".78">
+      <stop stop-color="#1b5b88"/>
+      <stop offset=".58" stop-color="#10395f"/>
+      <stop offset="1" stop-color="#091d36"/>
+    </radialGradient>
+    <linearGradient id="gold" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#fff0b0"/>
+      <stop offset=".38" stop-color="#e7bd60"/>
+      <stop offset=".72" stop-color="#bd8734"/>
+      <stop offset="1" stop-color="#f0d98e"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#75e8ff"/>
+      <stop offset=".52" stop-color="#2aa9ed"/>
+      <stop offset="1" stop-color="#2874d2"/>
+    </linearGradient>
+    <filter id="glow" x="-.5" y="-.5" width="2" height="2">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="globe-clip"><circle cx="230" cy="230" r="137"/></clipPath>
+  </defs>
+  <rect width="1280" height="460" rx="30" fill="url(#background)"/>
+  <path d="M66 353h1148" stroke="#fff" stroke-opacity=".08"/>
+  <g transform="translate(0 0)">
+    <path d="M66 262a166 166 0 1 1 328 0" fill="none" stroke="#38b9f4" stroke-opacity=".16" stroke-width="1"/>
+    <ellipse cx="230" cy="230" rx="191" ry="81" transform="rotate(-27 230 230)" fill="none" stroke="url(#gold)" stroke-width="5"/>
+    <ellipse cx="230" cy="230" rx="191" ry="81" transform="rotate(-27 230 230)" fill="none" stroke="#f4d786" stroke-opacity=".3" stroke-width="12" filter="url(#glow)"/>
+    <circle cx="398" cy="148" r="8" fill="#fff0b0" stroke="#e9bd62" stroke-width="4"/>
+    <circle cx="62" cy="311" r="6" fill="#70e6ff" stroke="#d8fbff" stroke-width="2"/>
+    <circle cx="230" cy="230" r="140" fill="url(#ocean)" stroke="url(#blue)" stroke-width="5"/>
+    <g clip-path="url(#globe-clip)" fill="none" stroke="#73d9ff" stroke-opacity=".54" stroke-width="3">
+      <ellipse cx="230" cy="230" rx="60" ry="137"/>
+      <ellipse cx="230" cy="230" rx="24" ry="137" stroke-opacity=".34"/>
+      <path d="M93 230h274"/>
+      <path d="M108 181c36 27 208 27 244 0"/>
+      <path d="M108 279c36-27 208-27 244 0"/>
+      <path d="M127 140c53 30 153 30 206 0"/>
+      <path d="M127 320c53-30 153-30 206 0"/>
+      <path d="M230 89v282" stroke-opacity=".26"/>
+    </g>
+    <path d="M112 288c39 24 83 37 128 37s89-13 128-37" fill="none" stroke="#e7bd60" stroke-opacity=".75" stroke-width="2"/>
+    <text x="230" y="260" text-anchor="middle" fill="#fff8e6" stroke="#0a2340" stroke-width="8" paint-order="stroke" font-family="Arial, Helvetica, sans-serif" font-size="91" font-weight="800" letter-spacing="-5">360</text>
+    <path d="M167 359h126" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="159" cy="359" r="3" fill="#70e6ff"/>
+    <circle cx="301" cy="359" r="3" fill="#70e6ff"/>
+  </g>
+  <text x="485" y="202" fill="#f7f9fc" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="800" letter-spacing="3">SEBEI</text>
+  <text x="488" y="277" fill="url(#gold)" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="700" letter-spacing="8">360 MEDIA</text>
+  <path d="M490 309h662" stroke="url(#blue)" stroke-width="2" stroke-opacity=".7"/>
+  <text x="490" y="354" fill="#dbe8f5" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="4">ONE NETWORK. ENDLESS POSSIBILITIES.</text>
+  <circle cx="492" cy="393" r="4" fill="#e7bd60"/>
+  <text x="507" y="399" fill="#9eb4cd" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" letter-spacing="2">FOUNDED IN SEBEI, UGANDA</text>
+  <text x="1188" y="399" text-anchor="end" fill="#55718f" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2">GLOBAL CONNECTION</text>
+</svg>

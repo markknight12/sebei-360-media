@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: sebei-360-media
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: CONNECT_DB_PATH
+        value: /var/lib/sebei360/connect.sqlite
+      - key: CONTROL_ROOM_NAME
+        sync: false
+      - key: CONTROL_ROOM_EMAIL
+        sync: false
+      - key: CONTROL_ROOM_PASSWORD_HASH
+        sync: false
+      - key: CONTROL_ROOM_MUST_CHANGE_PASSWORD
+        value: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-neon
+      - key: AI_API_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: gpt-4o-mini
+    disk:
+      name: sebei360-data
+      mountPath: /var/lib/sebei360
+      sizeGB: 1

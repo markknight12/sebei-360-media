@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SEBEI 360 MEDIA</string>
+    <string name="title_activity_main">SEBEI 360 MEDIA</string>
+    <string name="package_name">media.sebei360.mobile</string>
+    <string name="custom_url_scheme">media.sebei360.mobile</string>
+</resources>

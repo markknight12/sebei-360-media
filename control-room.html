@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07172f">
+  <title>Control Room | SEBEI 360 MEDIA</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;font-family:Manrope,Arial,sans-serif;color:#f4f7fc;background:#07172f;--navy:#07172f;--surface:#102d50;--blue:#087dff;--gold:#d9a441;--line:#244365;--muted:#a8b8cd}
+    *{box-sizing:border-box}body{margin:0;background:#07172f}.top{padding:16px 24px;background:#07172f;color:#f4f7fc;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d3654}
+    .brand{display:flex;align-items:center;gap:10px;color:#f4f7fc;font-weight:800;letter-spacing:.5px;text-decoration:none}.brand img{width:42px;height:42px;display:block;border:1px solid rgba(217,164,65,.4);border-radius:12px}.brand span{color:var(--gold)}.top a{color:#c6d6e8;text-decoration:none;font-size:13px}
+    main{width:min(1120px,calc(100% - 32px));margin:28px auto 60px}.card{padding:22px;margin-bottom:18px;border:1px solid var(--line);border-radius:13px;background:#0e2948;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+    h1,h2,h3{color:#f4f7fc}h1{margin:0 0 7px;font-size:26px}h2{margin:0 0 15px;font-size:20px}p{color:var(--muted);line-height:1.55}.muted{color:var(--muted);font-size:13px}
+    label{display:block;margin:11px 0 6px;color:#dce7f5;font-size:12px;font-weight:700}
+    input,select,textarea{width:100%;min-height:42px;border:1px solid #315071;border-radius:8px;padding:10px 11px;background:#07172f;color:#f4f7fc;font:inherit;font-size:13px}
+    textarea{min-height:110px;resize:vertical}button{min-height:40px;border:0;border-radius:8px;padding:0 15px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+    button.secondary{border:1px solid #315071;background:#102d50;color:#f4f7fc}button.danger{background:#b42332}
+    button:disabled{opacity:.55;cursor:not-allowed}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .wide{grid-column:1/-1}
+    .login-card{width:min(460px,100%);margin:7vh auto}.hidden{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .toolbar-actions{display:flex;gap:8px;align-items:center}.toolbar-actions button{white-space:nowrap}.notice{padding:11px 13px;border:1px solid #315071;border-radius:8px;background:#102d50;color:#dce7f5;font-size:13px}
+    .notice.error{background:#3a1c2a;color:#ffc6cb}.notice.success{background:#15372f;color:#b8f2d3}.content-list,.source-list{display:grid;gap:10px}
+    .content-row,.source-row{padding:14px;border:1px solid var(--line);border-radius:9px;background:#102d50}.content-row h3,.source-row h3{margin:0 0 5px;font-size:15px}.content-row p{margin:5px 0;font-size:12px}
+    .content-row .meta,.source-meta{color:var(--muted);font-size:11px}.row-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+    .source-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.source-header a{font-size:11px;color:var(--blue);overflow-wrap:anywhere}
+    .source-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:end;margin-top:12px}
+    .feed-toggle{display:flex;align-items:center;gap:6px;margin:0 5px 9px;white-space:nowrap;font-size:11px}.feed-toggle input{width:16px;min-height:16px}
+    .source-error{margin:7px 0 0;color:#a33;font-size:11px}.feed-note{font-size:12px}.source-filter{max-width:320px}
+    .section-note{font-size:12px}.source-list{max-height:660px;overflow:auto;padding-right:4px}
+    .automation-list{display:grid;gap:10px}.automation-row{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:9px;background:#102d50}.automation-row h3{margin:0;font-size:14px}.automation-row p{margin:4px 0 0;font-size:11px}.automation-row label{margin:0}.automation-row .toggle{display:flex;align-items:center;gap:6px}.automation-row .toggle input{width:16px;min-height:16px}.automation-events{display:grid;gap:7px;max-height:260px;overflow:auto}.automation-event{padding:9px;border-left:3px solid #66819f;background:#102d50;font-size:11px}.automation-event.error{border-color:#b42332}.automation-event.success{border-color:#13734c}
+    @media(max-width:640px){.top{padding:15px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.card{padding:16px}.source-controls{grid-template-columns:1fr 1fr}.source-controls input{grid-column:1/-1}.source-header{display:block}.toolbar{align-items:flex-start;flex-direction:column}.toolbar-actions{width:100%}.toolbar-actions button{flex:1}.row-actions{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/" aria-label="SEBEI 360 MEDIA Control Room"><img src="/icons/icon.svg" alt=""><span>SEBEI 360 MEDIA</span> · CONTROL ROOM</a><a href="/">← Back to the website</a></header>
+  <main>
+    <section class="card login-card" id="loginView">
+      <h1>Control Room</h1>
+      <p class="muted">Administrator access is separate from member sign-in.</p>
+      <div class="notice hidden" id="loginNotice" role="status"></div>
+      <form id="loginForm">
+        <label for="loginEmail">Administrator email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="Administrator email" required>
+        <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+        <button style="width:100%;margin-top:16px">SIGN IN TO CONTROL ROOM</button>
+      </form>
+    </section>
+
+    <section class="card login-card hidden" id="passwordView">
+      <h1>Secure your Control Room</h1>
+      <p class="muted">Your temporary password must be replaced before you can manage the app. Use a unique password with at least 12 characters.</p>
+      <div class="notice hidden" id="passwordNotice" role="status"></div>
+      <form id="passwordForm">
+        <label for="currentPassword">Temporary password</label><input id="currentPassword" type="password" autocomplete="current-password" required>
+        <label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required>
+        <label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+        <button style="width:100%;margin-top:16px">CHANGE PASSWORD</button>
+      </form>
+      <button class="secondary" id="passwordLogout" type="button" style="width:100%;margin-top:10px">SIGN OUT</button>
+    </section>
+
+    <div id="dashboard" class="hidden">
+      <section class="card toolbar">
+        <div><h1>Welcome, <span id="adminName">Administrator</span></h1><p class="muted">Manage published stories and automatic source feeds.</p></div>
+        <div class="toolbar-actions"><button class="secondary" id="refreshFeeds" type="button">REFRESH SOURCES NOW</button><button class="secondary" id="logoutButton" type="button">SIGN OUT</button></div>
+      </section>
+      <div class="notice hidden" id="dashboardNotice" role="status"></div>
+
+      <section class="card">
+        <h2>Publish an app story</h2>
+        <p class="section-note muted">Add your own title and summary to the public Latest News & Updates section. Link readers to the original source when relevant.</p>
+        <form id="storyForm" class="form-grid">
+          <div><label for="storyTitle">Headline</label><input id="storyTitle" maxlength="180" required></div>
+          <div><label for="storyCategory">Category</label><select id="storyCategory" required></select></div>
+          <div class="wide"><label for="storySummary">Summary</label><textarea id="storySummary" maxlength="1200" minlength="10" required></textarea></div>
+          <div class="wide"><label for="storyUrl">Original story link (optional)</label><input id="storyUrl" type="url" placeholder="https://..."></div>
+          <div class="wide"><button>PUBLISH STORY</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Discover advertisements</h2>
+        <p class="section-note muted">Create clearly labeled sponsored placements for the top banner, feed or category pages.</p>
+        <form id="advertisementForm" class="form-grid">
+          <div><label for="advertiserName">Advertiser</label><input id="advertiserName" maxlength="100" required></div>
+          <div><label for="advertisementPosition">Position</label><select id="advertisementPosition"><option value="top">Top banner</option><option value="feed">Feed</option><option value="category">Category</option></select></div>
+          <div class="wide"><label for="advertisementHeadline">Headline</label><input id="advertisementHeadline" maxlength="180"></div>
+          <div><label for="advertisementImage">Banner image URL (HTTPS)</label><input id="advertisementImage" type="url" placeholder="https://..."></div>
+          <div><label for="advertisementTarget">Destination URL (HTTPS)</label><input id="advertisementTarget" type="url" placeholder="https://..."></div>
+          <div><label for="advertisementCategory">Category target</label><input id="advertisementCategory" maxlength="60" placeholder="Sports, Uganda, World News…"></div>
+          <div><label for="advertisementPriority">Priority</label><input id="advertisementPriority" type="number" min="1" max="999" value="100"></div>
+          <div><label for="advertisementStarts">Starts</label><input id="advertisementStarts" type="datetime-local"></div>
+          <div><label for="advertisementEnds">Ends</label><input id="advertisementEnds" type="datetime-local"></div>
+          <div class="wide"><button type="submit">ADD ADVERTISEMENT</button></div>
+        </form>
+        <div class="notice hidden" id="advertisementNotice" role="status"></div>
+        <div class="content-list" id="advertisementList"><p class="muted">Loading advertisements…</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Featured slider and sponsored campaigns</h2>
+        <p class="section-note muted">Campaigns can be scheduled, paused and clearly identified as sponsored content.</p>
+        <form id="slideForm" class="form-grid">
+          <div><label for="slideHeadline">Headline</label><input id="slideHeadline" maxlength="180" required></div>
+          <div><label for="slideCategory">Category</label><input id="slideCategory" maxlength="60" required></div>
+          <div class="wide"><label for="slideSummary">Short description</label><textarea id="slideSummary" maxlength="500"></textarea></div>
+          <div><label for="slideImage">Image URL (HTTPS)</label><input id="slideImage" type="url" placeholder="https://..."></div>
+          <div><label for="slideTarget">Destination URL (HTTPS)</label><input id="slideTarget" type="url" placeholder="https://..."></div>
+          <div><label for="slideSponsor">Sponsor name</label><input id="slideSponsor" maxlength="100"></div>
+          <div><label for="slidePriority">Priority</label><input id="slidePriority" type="number" min="1" max="999" value="100"></div>
+          <div><label for="slideStarts">Starts</label><input id="slideStarts" type="datetime-local"></div>
+          <div><label for="slideEnds">Ends</label><input id="slideEnds" type="datetime-local"></div>
+          <div><label><input id="slideSponsored" type="checkbox"> Clearly mark as sponsored</label></div>
+          <div class="wide"><button type="submit">ADD FEATURED SLIDE</button></div>
+        </form>
+        <div class="notice hidden" id="slideNotice" role="status"></div>
+        <div class="content-list" id="slideList"><p class="muted">Loading featured slides…</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Authorized SEBEI music</h2>
+        <p class="section-note muted">Upload only recordings SEBEI 360 MEDIA owns or has documented permission to stream. Files are stored outside the public web root and streamed in full with seek support.</p>
+        <form id="musicUploadForm" class="form-grid">
+          <div><label for="musicUploadTitle">Song title</label><input id="musicUploadTitle" maxlength="200" required></div>
+          <div><label for="musicUploadArtist">Artist</label><input id="musicUploadArtist" maxlength="160" required></div>
+          <div><label for="musicUploadAlbum">Album</label><input id="musicUploadAlbum" maxlength="180"></div>
+          <div><label for="musicUploadArtwork">Album artwork URL (HTTPS, optional)</label><input id="musicUploadArtwork" type="url" placeholder="https://..."></div>
+          <div class="wide"><label for="musicUploadFile">Full-length audio file (MP3, M4A, AAC, WAV, FLAC, OGG, or Opus; maximum 250 MB)</label><input id="musicUploadFile" type="file" accept=".mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,audio/*" required></div>
+          <div class="wide"><label><input id="musicUploadRights" type="checkbox" required> I confirm SEBEI 360 MEDIA owns or is authorized to stream this complete recording.</label></div>
+          <div class="wide"><button type="submit">PUBLISH FULL-LENGTH RECORDING</button></div>
+        </form>
+        <div class="notice hidden" id="musicNotice" role="status"></div>
+        <div class="content-list" id="managedMusicList"><p class="muted">Loading authorized recordings…</p></div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar"><div><h2>Automatic news sources</h2><p class="section-note muted">Feeds refresh every 15 minutes. Only headlines and short excerpts are shown with source attribution.</p></div><select class="source-filter" id="sourceFilter" aria-label="Filter sources by category"></select></div>
+        <div class="notice hidden" id="feedNotice" role="status"></div>
+        <form id="sourceForm" class="form-grid" style="margin:14px 0">
+          <div><label for="sourceName">Add a source</label><input id="sourceName" placeholder="Source name" required></div>
+          <div><label for="sourceCategory">Category</label><select id="sourceCategory" required></select></div>
+          <div><label for="sourceWebsite">Official website</label><input id="sourceWebsite" type="url" placeholder="https://example.com" required></div>
+          <div><label for="sourceFeed">RSS / Atom feed URL</label><input id="sourceFeed" type="url" placeholder="https://example.com/feed.xml"></div>
+          <div class="wide"><button>ADD SOURCE</button></div>
+        </form>
+        <div class="source-list" id="sourceList"><p class="muted">Loading sources…</p></div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar"><div><h2>Automation & integration centre</h2><p class="section-note muted">Control update schedules and inspect provider health. API keys are managed in server environment secrets and are never displayed here.</p></div><button class="secondary" id="refreshSports" type="button">REFRESH SPORTS NOW</button></div>
+        <div class="notice hidden" id="automationNotice" role="status"></div>
+        <div class="notice" id="sportsProviderStatus" role="status">Loading sports provider status…</div>
+        <form id="sportsCompetitionForm" class="form-grid" style="margin:14px 0">
+          <div><label for="sportsLeagueId">Add official API-Football league ID</label><input id="sportsLeagueId" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" required></div>
+          <div><label for="sportsCompetitionSeason">Season year</label><input id="sportsCompetitionSeason" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div>
+          <div class="wide"><button type="submit">VERIFY & ADD COMPETITION</button></div>
+        </form>
+        <div class="content-list" id="sportsCompetitionList"></div>
+        <div class="automation-list" id="automationList"><p class="muted">Loading automation jobs…</p></div>
+        <h3>Recent activity</h3>
+        <div class="automation-events" id="automationEvents"></div>
+      </section>
+
+      <section class="card">
+        <h2>Published app stories</h2>
+        <div class="content-list" id="contentList"><p class="muted">Loading stories…</p></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const categories=['World News','Uganda & Africa','Sports','Science & Technology','Education','Business & Economics','Entertainment & Media','Research & Discoveries','Gospel & Christian'];
+    const loginView=document.getElementById('loginView'),passwordView=document.getElementById('passwordView'),dashboard=document.getElementById('dashboard');
+    let activeAdmin=null;
+    async function api(url,options={}){
+      const response=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+      const data=await response.json();
+      if(!response.ok)throw Object.assign(new Error(data.error||'Request failed.'),{status:response.status});
+      return data;
+    }
+    function notice(element,message,type=''){
+      element.textContent=message;element.className='notice'+(type?' '+type:'');element.classList.remove('hidden');
+    }
+    function hideViews(){loginView.classList.add('hidden');passwordView.classList.add('hidden');dashboard.classList.add('hidden')}
+    function fillCategories(select,includeAll=false){
+      select.replaceChildren();
+      if(includeAll){const all=document.createElement('option');all.value='';all.textContent='All source categories';select.append(all)}
+      for(const category of categories){const option=document.createElement('option');option.value=category;option.textContent=category;select.append(option)}
+    }
+    function showLogin(message=''){
+      hideViews();loginView.classList.remove('hidden');
+      if(message)notice(document.getElementById('loginNotice'),message,'error');
+    }
+    async function loadSources(){
+      const result=await api('/api/control-room/sources');
+      const filter=document.getElementById('sourceFilter').value;
+      const list=document.getElementById('sourceList');list.replaceChildren();
+      const sources=result.sources.filter(source=>!filter||source.category===filter);
+      if(!sources.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No sources in this category.';list.append(empty);return}
+      for(const source of sources){
+        const row=document.createElement('article');row.className='source-row';
+        const header=document.createElement('div');header.className='source-header';
+        const info=document.createElement('div'),title=document.createElement('h3'),category=document.createElement('div');
+        title.textContent=source.name;category.className='source-meta';category.textContent=source.category;info.append(title,category);
+        const site=document.createElement('a');site.href=source.siteUrl;site.target='_blank';site.rel='noopener noreferrer';site.textContent='Official site';
+        header.append(info,site);
+        const controls=document.createElement('div');controls.className='source-controls';
+        const feed=document.createElement('input');feed.type='url';feed.value=source.feedUrl||'';feed.placeholder='Add official RSS / Atom feed URL';feed.setAttribute('aria-label','Feed URL for '+source.name);
+        const toggleLabel=document.createElement('label');toggleLabel.className='feed-toggle';
+        const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=Boolean(source.enabled);
+        const toggleText=document.createElement('span');toggleText.textContent='Auto-update';
+        toggleLabel.append(toggle,toggleText);
+        const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='SAVE';
+        save.addEventListener('click',async()=>{
+          save.disabled=true;
+          try{await api('/api/control-room/sources/'+encodeURIComponent(source.id),{method:'PATCH',body:JSON.stringify({feedUrl:feed.value,enabled:toggle.checked})});notice(document.getElementById('feedNotice'),source.name+' source saved.','success');await loadSources()}
+          catch(error){notice(document.getElementById('feedNotice'),error.message,'error')}
+          finally{save.disabled=false}
+        });
+        controls.append(feed,toggleLabel,save);row.append(header,controls);
+        const status=document.createElement('div');status.className='source-meta';
+        status.textContent=source.enabled
+          ?(source.lastCheckedAt?'Last checked '+new Date(source.lastCheckedAt).toLocaleString():'Waiting for first check')
+          :'Not auto-updating';
+        row.append(status);
+        if(source.lastError){const error=document.createElement('p');error.className='source-error';error.textContent=source.lastError;row.append(error)}
+        list.append(row);
+      }
+    }
+    async function loadContent(){
+      const result=await api('/api/control-room/content');
+      const list=document.getElementById('contentList');list.replaceChildren();
+      if(!result.items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No stories published from Control Room yet.';list.append(empty);return}
+      for(const story of result.items){
+        const row=document.createElement('article');row.className='content-row';
+        const title=document.createElement('h3');title.textContent=story.title;
+        const summary=document.createElement('p');summary.textContent=story.summary;
+        const meta=document.createElement('div');meta.className='meta';meta.textContent=story.category+' · '+new Date(story.createdAt+'Z').toLocaleString();
+        const actions=document.createElement('div');actions.className='row-actions';
+        if(story.url){const link=document.createElement('a');link.href=story.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Original source';actions.append(link)}
+        const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='DELETE';
+        remove.addEventListener('click',async()=>{if(!confirm('Delete this published story?'))return;try{await api('/api/control-room/content/'+encodeURIComponent(story.id),{method:'DELETE'});await loadContent()}catch(error){notice(document.getElementById('dashboardNotice'),error.message,'error')}});
+        actions.append(remove);row.append(title,summary,meta,actions);list.append(row);
+      }
+    }
+      async function loadAutomation(){
+        const result=await api('/api/control-room/automation');
+        const provider=result.sportsProvider;
+        const providerStatus=document.getElementById('sportsProviderStatus');
+        const update=provider.lastSuccessfulUpdate?new Date(provider.lastSuccessfulUpdate).toLocaleString():'No successful provider update yet';
+        const usage=provider.usage.checkedAt
+          ?` · Requests remaining: ${provider.usage.requestsRemaining??'not reported'}; daily remaining: ${provider.usage.dailyRemaining??'not reported'}`
+          :' · Provider quota headers have not been received';
+        providerStatus.textContent=`${provider.provider}${provider.configured?' connected by server configuration':' requires SPORTS_API_KEY'} · ${provider.competitionConfigured?'competition and season configured':'add a provider-verified competition below'} · Minimum effective refresh: ${provider.minimumRefreshSeconds} seconds · Last success: ${update}${provider.delayed?' · DATA DELAYED':''}${usage}`;
+        providerStatus.className='notice'+(provider.configured?(provider.delayed?' error':' success'):'');
+        const competitionList=document.getElementById('sportsCompetitionList');competitionList.replaceChildren();
+        if(!provider.competitions.length){
+          competitionList.append(Object.assign(document.createElement('p'),{className:'muted',textContent:'No competition IDs have been configured yet.'}));
+        }
+        for(const competition of provider.competitions){
+          const row=document.createElement('article');row.className='content-row';
+          const title=document.createElement('h3');title.textContent=competition.label;
+          const meta=document.createElement('div');meta.className='meta';meta.textContent=`Provider ID ${competition.leagueId} · Season ${competition.season}`;
+          const controls=document.createElement('div');controls.className='row-actions';
+          const season=document.createElement('input');season.type='number';season.min='1900';season.max='2099';season.value=competition.season;season.setAttribute('aria-label','Season for '+competition.label);
+          const toggleLabel=document.createElement('label');toggleLabel.className='feed-toggle';
+          const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=competition.enabled;
+          toggleLabel.append(toggle,document.createTextNode('Refresh standings'));
+          const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='SAVE';
+          save.addEventListener('click',async()=>{
+            save.disabled=true;
+            try{
+              await api('/api/control-room/sports/competitions/'+encodeURIComponent(competition.leagueId),{method:'PATCH',body:JSON.stringify({enabled:toggle.checked,season:season.value})});
+              notice(document.getElementById('automationNotice'),'Sports competition settings saved.','success');await loadAutomation();
+            }catch(error){notice(document.getElementById('automationNotice'),error.message,'error')}
+            finally{save.disabled=false}
+          });
+          const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='REMOVE';
+          remove.addEventListener('click',async()=>{
+            remove.disabled=true;
+            try{
+              await api('/api/control-room/sports/competitions/'+encodeURIComponent(competition.leagueId),{method:'DELETE'});
+              notice(document.getElementById('automationNotice'),'Sports competition removed.','success');await loadAutomation();
+            }catch(error){notice(document.getElementById('automationNotice'),error.message,'error')}
+            finally{remove.disabled=false}
+          });
+          controls.append(season,toggleLabel,save,remove);row.append(title,meta,controls);competitionList.append(row);
+        }
+        const list=document.getElementById('automationList');list.replaceChildren();
+        for(const job of result.jobs){
+          const row=document.createElement('article');row.className='automation-row';
+          const info=document.createElement('div'),title=document.createElement('h3'),meta=document.createElement('p');
+          title.textContent=job.label;meta.textContent=job.lastCompletedAt?`Last completed ${new Date(job.lastCompletedAt).toLocaleString()}`:'Not run yet';
+          info.append(title,meta);
+          const interval=document.createElement('label');interval.textContent='Interval (seconds)';
+          const input=document.createElement('input');input.type='number';input.min='60';input.max='86400';input.value=job.intervalSeconds;interval.append(input);
+          const controls=document.createElement('div');
+          const toggleLabel=document.createElement('label');toggleLabel.className='toggle';
+          const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=Boolean(job.enabled);
+          toggleLabel.append(toggle,document.createTextNode('Enabled'));
+          const save=document.createElement('button');save.type='button';save.className='secondary';save.textContent='SAVE';
+          save.addEventListener('click',async()=>{save.disabled=true;try{await api('/api/control-room/automation/'+encodeURIComponent(job.id),{method:'PATCH',body:JSON.stringify({enabled:toggle.checked,intervalSeconds:Number(input.value)})});notice(document.getElementById('automationNotice'),'Automation settings saved.','success');await loadAutomation()}catch(error){notice(document.getElementById('automationNotice'),error.message,'error')}finally{save.disabled=false}});
+          controls.append(toggleLabel,save);row.append(info,interval,controls);list.append(row);
+        }
+        const events=document.getElementById('automationEvents');events.replaceChildren();
+        for(const event of result.events){
+          const row=document.createElement('div');row.className='automation-event '+event.status;
+          row.textContent=`${event.jobId} · ${new Date(event.createdAt+'Z').toLocaleString()} · ${event.message}`;
+          events.append(row);
+        }
+        if(!result.events.length)events.append(Object.assign(document.createElement('p'),{className:'muted',textContent:'No automation events yet.'}));
+      }
+    document.getElementById('sportsCompetitionSeason').value=String(new Date().getFullYear());
+    document.getElementById('sportsCompetitionForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const button=event.currentTarget.querySelector('button');button.disabled=true;
+      try{
+        const result=await api('/api/control-room/sports/competitions',{method:'POST',body:JSON.stringify({
+          leagueId:document.getElementById('sportsLeagueId').value.trim(),
+          season:document.getElementById('sportsCompetitionSeason').value.trim()
+        })});
+        event.currentTarget.reset();document.getElementById('sportsCompetitionSeason').value=String(new Date().getFullYear());
+        notice(document.getElementById('automationNotice'),`${result.competition.label} added. Standings refresh with the sports schedule.`,'success');
+        await loadAutomation();
+      }catch(error){notice(document.getElementById('automationNotice'),error.message,'error')}
+      finally{button.disabled=false}
+    });
+    async function loadAdvertisements(){
+      const result=await api('/api/control-room/advertisements');
+      const list=document.getElementById('advertisementList');list.replaceChildren();
+      if(!result.advertisements.length){list.append(Object.assign(document.createElement('p'),{className:'muted',textContent:'No advertisements have been created.'}));return}
+      for(const ad of result.advertisements){
+        const row=document.createElement('article');row.className='content-row';
+        const title=document.createElement('h3');title.textContent=ad.headline||ad.name;
+        const meta=document.createElement('div');meta.className='meta';meta.textContent=`${ad.position} · ${ad.category||'All categories'} · ${ad.enabled?'Enabled':'Paused'} · ${ad.impressions} impressions · ${ad.clicks} clicks`;
+        const actions=document.createElement('div');actions.className='row-actions';
+        const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=ad.enabled?'PAUSE':'ENABLE';
+        toggle.addEventListener('click',async()=>{try{await api('/api/control-room/advertisements/'+ad.id,{method:'PATCH',body:JSON.stringify({enabled:!ad.enabled,priority:ad.priority,startsAt:ad.startsAt,endsAt:ad.endsAt})});await loadAdvertisements()}catch(error){notice(document.getElementById('advertisementNotice'),error.message,'error')}});
+        const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='DELETE';
+        remove.addEventListener('click',async()=>{if(!confirm('Delete this advertisement?'))return;try{await api('/api/control-room/advertisements/'+ad.id,{method:'DELETE'});await loadAdvertisements()}catch(error){notice(document.getElementById('advertisementNotice'),error.message,'error')}});
+        actions.append(toggle,remove);row.append(title,meta,actions);list.append(row);
+      }
+    }
+    async function loadSlides(){
+      const result=await api('/api/control-room/slides');
+      const list=document.getElementById('slideList');list.replaceChildren();
+      if(!result.slides.length){list.append(Object.assign(document.createElement('p'),{className:'muted',textContent:'No managed slides yet.'}));return}
+      for(const slide of result.slides){
+        const row=document.createElement('article');row.className='content-row';
+        const title=document.createElement('h3');title.textContent=slide.headline;
+        const meta=document.createElement('div');meta.className='meta';
+        meta.textContent=(slide.sponsored?'Sponsored · ':'')+slide.category+' · Priority '+slide.priority+' · '+(slide.enabled?'Enabled':'Paused');
+        const actions=document.createElement('div');actions.className='row-actions';
+        const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=slide.enabled?'PAUSE':'ENABLE';
+        toggle.addEventListener('click',async()=>{try{await api('/api/control-room/slides/'+slide.id,{method:'PATCH',body:JSON.stringify({enabled:!slide.enabled,priority:slide.priority,startsAt:slide.startsAt,endsAt:slide.endsAt})});await loadSlides()}catch(error){notice(document.getElementById('slideNotice'),error.message,'error')}});
+        const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='DELETE';
+        remove.addEventListener('click',async()=>{if(!confirm('Delete this featured slide?'))return;try{await api('/api/control-room/slides/'+slide.id,{method:'DELETE'});await loadSlides()}catch(error){notice(document.getElementById('slideNotice'),error.message,'error')}});
+        actions.append(toggle,remove);row.append(title,meta,actions);list.append(row);
+      }
+    }
+    async function loadManagedMusic(){
+      const result=await api('/api/control-room/music');
+      const list=document.getElementById('managedMusicList');list.replaceChildren();
+      if(!result.tracks.length){list.append(Object.assign(document.createElement('p'),{className:'muted',textContent:'No authorized recordings have been published.'}));return}
+      for(const track of result.tracks){
+        const row=document.createElement('article');row.className='content-row';
+        const title=document.createElement('h3');title.textContent=track.title;
+        const meta=document.createElement('div');meta.className='meta';
+        const duration=Math.floor(track.duration);
+        const time=`${Math.floor(duration/60)}:${String(duration%60).padStart(2,'0')}`;
+        meta.textContent=`${track.artist}${track.album?' · '+track.album:''} · ${time} · ${(track.sizeBytes/1048576).toFixed(1)} MB`;
+        const actions=document.createElement('div');actions.className='row-actions';
+        const play=document.createElement('a');play.href=`/api/music/tracks/${encodeURIComponent(track.id)}/audio`;play.textContent='Preview full recording';play.target='_blank';play.rel='noopener noreferrer';
+        const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='DELETE';
+        remove.addEventListener('click',async()=>{if(!confirm(`Delete “${track.title}” from SEBEI Music?`))return;try{await api('/api/control-room/music/'+encodeURIComponent(track.id),{method:'DELETE'});notice(document.getElementById('musicNotice'),'Authorized recording deleted.','success');await loadManagedMusic()}catch(error){notice(document.getElementById('musicNotice'),error.message,'error')}});
+        actions.append(play,remove);row.append(title,meta,actions);list.append(row);
+      }
+    }
+    function readAudioDuration(file){
+      return new Promise((resolve,reject)=>{
+        const audio=new Audio();const objectUrl=URL.createObjectURL(file);
+        const timeout=setTimeout(()=>finish(new Error('The audio duration could not be read. Try a browser-supported audio file.')),15000);
+        function finish(error,value){
+          clearTimeout(timeout);audio.removeAttribute('src');audio.load();URL.revokeObjectURL(objectUrl);
+          if(error)reject(error);else resolve(value);
+        }
+        audio.preload='metadata';
+        audio.onloadedmetadata=()=>Number.isFinite(audio.duration)&&audio.duration>0
+          ?finish(null,audio.duration)
+          :finish(new Error('The selected file has no readable full-track duration.'));
+        audio.onerror=()=>finish(new Error('This audio file is unavailable or unsupported by this browser.'));
+        audio.src=objectUrl;
+      });
+    }
+    async function showDashboard(admin){
+      activeAdmin=admin;hideViews();dashboard.classList.remove('hidden');
+      document.getElementById('adminName').textContent=admin.displayName;
+      await Promise.all([loadSources(),loadContent(),loadAutomation(),loadSlides(),loadAdvertisements(),loadManagedMusic()]);
+    }
+    async function restoreSession(){
+      try{
+        const result=await api('/api/control-room/me');
+        if(!result.configured){showLogin('Control Room is not configured on this server yet. Ask the administrator to configure its credentials.');return}
+        if(!result.admin){showLogin();return}
+        if(result.mustChangePassword){hideViews();passwordView.classList.remove('hidden');return}
+        await showDashboard(result.admin);
+      }catch(error){showLogin(error.message)}
+    }
+    document.getElementById('loginForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const form=event.currentTarget;
+      try{
+        const result=await api('/api/control-room/login',{method:'POST',body:JSON.stringify({email:document.getElementById('loginEmail').value,password:document.getElementById('loginPassword').value})});
+        form.reset();
+        if(result.mustChangePassword){hideViews();passwordView.classList.remove('hidden')}
+        else await showDashboard(result.admin);
+      }catch(error){notice(document.getElementById('loginNotice'),error.message,'error')}
+    });
+    document.getElementById('passwordForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const currentPassword=document.getElementById('currentPassword').value;
+      const newPassword=document.getElementById('newPassword').value;
+      if(newPassword!==document.getElementById('confirmPassword').value){notice(document.getElementById('passwordNotice'),'The new passwords do not match.','error');return}
+      try{
+        await api('/api/control-room/password',{method:'POST',body:JSON.stringify({currentPassword,newPassword})});
+        event.currentTarget.reset();notice(document.getElementById('passwordNotice'),'Password changed. Sign in again to continue.','success');
+        await api('/api/control-room/logout',{method:'POST',body:'{}'});
+        showLogin('Your new password is ready. Sign in to open Control Room.');
+      }catch(error){notice(document.getElementById('passwordNotice'),error.message,'error')}
+    });
+    async function logout(){
+      await api('/api/control-room/logout',{method:'POST',body:'{}'});activeAdmin=null;showLogin();
+    }
+    document.getElementById('passwordLogout').addEventListener('click',()=>logout().catch(error=>notice(document.getElementById('passwordNotice'),error.message,'error')));
+    document.getElementById('logoutButton').addEventListener('click',()=>logout().catch(error=>notice(document.getElementById('dashboardNotice'),error.message,'error')));
+    document.getElementById('storyForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      try{
+        await api('/api/control-room/content',{method:'POST',body:JSON.stringify({
+          title:document.getElementById('storyTitle').value,
+          category:document.getElementById('storyCategory').value,
+          summary:document.getElementById('storySummary').value,
+          url:document.getElementById('storyUrl').value
+        })});
+        event.currentTarget.reset();notice(document.getElementById('dashboardNotice'),'Story published to the public news section.','success');await loadContent();
+      }catch(error){notice(document.getElementById('dashboardNotice'),error.message,'error')}
+    });
+    document.getElementById('slideForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const toIso=value=>value?new Date(value).toISOString():'';
+      try{
+        await api('/api/control-room/slides',{method:'POST',body:JSON.stringify({
+          headline:document.getElementById('slideHeadline').value,
+          category:document.getElementById('slideCategory').value,
+          summary:document.getElementById('slideSummary').value,
+          imageUrl:document.getElementById('slideImage').value,
+          targetUrl:document.getElementById('slideTarget').value,
+          sponsorName:document.getElementById('slideSponsor').value,
+          priority:Number(document.getElementById('slidePriority').value),
+          sponsored:document.getElementById('slideSponsored').checked,
+          startsAt:toIso(document.getElementById('slideStarts').value),
+          endsAt:toIso(document.getElementById('slideEnds').value)
+        })});
+        event.currentTarget.reset();
+        document.getElementById('slidePriority').value='100';
+        notice(document.getElementById('slideNotice'),'Featured slide added.','success');
+        await loadSlides();
+      }catch(error){notice(document.getElementById('slideNotice'),error.message,'error')}
+    });
+    document.getElementById('musicUploadForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),file=document.getElementById('musicUploadFile').files[0];
+      if(!file)return;
+      if(file.size<=0||file.size>250*1024*1024){notice(document.getElementById('musicNotice'),'Choose a non-empty audio file no larger than 250 MB.','error');return}
+      button.disabled=true;button.textContent='CHECKING FULL-TRACK DURATION…';
+      try{
+        const duration=await readAudioDuration(file);
+        const params=new URLSearchParams({
+          title:document.getElementById('musicUploadTitle').value.trim(),
+          artist:document.getElementById('musicUploadArtist').value.trim(),
+          album:document.getElementById('musicUploadAlbum').value.trim(),
+          artworkUrl:document.getElementById('musicUploadArtwork').value.trim(),
+          fileName:file.name,
+          duration:String(duration),
+          rightsConfirmed:document.getElementById('musicUploadRights').checked?'1':'0'
+        });
+        await api('/api/control-room/music/upload?'+params.toString(),{
+          method:'POST',
+          headers:{'Content-Type':file.type||'application/octet-stream'},
+          body:file
+        });
+        form.reset();notice(document.getElementById('musicNotice'),'Full-length authorized recording published to SEBEI Music.','success');await loadManagedMusic();
+      }catch(error){notice(document.getElementById('musicNotice'),error.message,'error')}
+      finally{button.disabled=false;button.textContent='PUBLISH FULL-LENGTH RECORDING'}
+    });
+    document.getElementById('advertisementForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const toIso=value=>value?new Date(value).toISOString():'';
+      try{
+        await api('/api/control-room/advertisements',{method:'POST',body:JSON.stringify({
+          name:document.getElementById('advertiserName').value,
+          headline:document.getElementById('advertisementHeadline').value,
+          imageUrl:document.getElementById('advertisementImage').value,
+          targetUrl:document.getElementById('advertisementTarget').value,
+          position:document.getElementById('advertisementPosition').value,
+          category:document.getElementById('advertisementCategory').value,
+          sponsorName:document.getElementById('advertiserName').value,
+          priority:Number(document.getElementById('advertisementPriority').value),
+          startsAt:toIso(document.getElementById('advertisementStarts').value),
+          endsAt:toIso(document.getElementById('advertisementEnds').value)
+        })});
+        event.currentTarget.reset();
+        document.getElementById('advertisementPriority').value='100';
+        notice(document.getElementById('advertisementNotice'),'Advertisement added.','success');
+        await loadAdvertisements();
+      }catch(error){notice(document.getElementById('advertisementNotice'),error.message,'error')}
+    });
+    document.getElementById('sourceForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      try{
+        await api('/api/control-room/sources',{method:'POST',body:JSON.stringify({
+          name:document.getElementById('sourceName').value,
+          category:document.getElementById('sourceCategory').value,
+          siteUrl:document.getElementById('sourceWebsite').value,
+          feedUrl:document.getElementById('sourceFeed').value
+        })});
+        event.currentTarget.reset();notice(document.getElementById('feedNotice'),'Source added. Add its RSS feed and enable automatic updates.','success');await loadSources();
+      }catch(error){notice(document.getElementById('feedNotice'),error.message,'error')}
+    });
+    document.getElementById('sourceFilter').addEventListener('change',()=>loadSources().catch(error=>notice(document.getElementById('feedNotice'),error.message,'error')));
+    document.getElementById('refreshFeeds').addEventListener('click',async event=>{
+      const button=event.currentTarget;button.disabled=true;button.textContent='UPDATING…';
+      try{
+        const result=await api('/api/control-room/refresh',{method:'POST',body:'{}'});
+        notice(document.getElementById('feedNotice'),`Checked ${result.checked} sources; added ${result.newItems} new headlines; ${result.failedSources} sources need attention.`,result.failedSources?'error':'success');
+        await Promise.all([loadSources(),loadContent()]);
+      }catch(error){notice(document.getElementById('feedNotice'),error.message,'error')}
+      finally{button.disabled=false;button.textContent='REFRESH SOURCES NOW'}
+    });
+    document.getElementById('refreshSports').addEventListener('click',async event=>{
+      const button=event.currentTarget;button.disabled=true;
+      try{
+        const result=await api('/api/control-room/automation/sports',{method:'POST',body:'{}'});
+        notice(document.getElementById('automationNotice'),result.message||`Sports refresh completed. ${result.fixtures?.length||0} fixtures returned.`,result.live?'success':'error');
+        await loadAutomation();
+      }catch(error){notice(document.getElementById('automationNotice'),error.message,'error')}
+      finally{button.disabled=false}
+    });
+    fillCategories(document.getElementById('storyCategory'));
+    fillCategories(document.getElementById('sourceCategory'));
+    fillCategories(document.getElementById('sourceFilter'),true);
+    restoreSession();
+  </script>
+</body>
+</html>
