@@ -16,6 +16,10 @@ const { createGeminiBackend } = require('./gemini-backend');
 const scrypt = promisify(crypto.scrypt);
 const allowInsecureLocal = process.env.ALLOW_INSECURE_LOCAL === '1';
 const root = __dirname;
+const shopifyApiKey = process.env.SHOPIFY_API_KEY || '';
+const shopifyApiSecret = process.env.SHOPIFY_API_SECRET || '';
+const shopifyScopes = process.env.SCOPES || '';
+const publicHost = process.env.HOST || '';
 
 const databasePath = path.resolve(process.env.CONNECT_DB_PATH || path.join(root, 'data', 'connect.sqlite'));
 const mediaFilesDirectory = path.resolve(process.env.MEDIA_FILES_PATH ||
@@ -135,6 +139,11 @@ db.exec(`
     phone_e164 TEXT UNIQUE,
     last_seen_at TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE IF NOT EXISTS shopify_shops (
+    shop TEXT PRIMARY KEY,
+    access_token TEXT NOT NULL,
+    installed_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
@@ -631,6 +640,90 @@ function json(res, status, value, headers = {}) {
     ...headers
   });
   res.end(body);
+}
+
+function shopifyShop(value) {
+  const shop = String(value || '').trim().toLowerCase();
+  return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(shop) ? shop : '';
+}
+
+function shopifyStateCookie(state) {
+  const secure = process.env.NODE_ENV === 'production' && !allowInsecureLocal ? '; Secure' : '';
+  return `shopify_state=${encodeURIComponent(state)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${secure}`;
+}
+
+function shopifyCallbackUrl(req) {
+  try {
+    const configured = new URL(publicHost);
+    if (configured.protocol === 'https:' && configured.hostname !== 'localhost') {
+      return `${configured.origin.replace(/\/$/, '')}/api/auth/callback`;
+    }
+  } catch {}
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const protocol = forwardedProto === 'https' ? 'https' : 'http';
+  return `${protocol}://${req.headers.host || 'localhost'}/api/auth/callback`;
+}
+
+function shopifyRedirectHost(req) {
+  try {
+    const configured = new URL(publicHost);
+    if (configured.protocol === 'https:' && configured.hostname !== 'localhost') {
+      return configured.host;
+    }
+  } catch {}
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const protocol = forwardedProto === 'https' ? 'https' : 'http';
+  return new URL(`${protocol}://${req.headers.host || 'localhost'}`).host;
+}
+
+function shopifyHmac(value) {
+  return crypto.createHmac('sha256', shopifyApiSecret).update(value).digest('hex');
+}
+
+function verifyShopifyHmac(query) {
+  const entries = [...query.entries()]
+    .filter(([key]) => key !== 'hmac' && key !== 'signature')
+    .sort(([leftKey, leftValue], [rightKey, rightValue]) =>
+      leftKey === rightKey ? leftValue.localeCompare(rightValue) : leftKey.localeCompare(rightKey));
+  const message = entries.map(([key, value]) => `${key}=${value}`).join('&');
+  const provided = String(query.get('hmac') || '');
+  const expected = shopifyHmac(message);
+  return provided.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+}
+
+function verifyShopifyWebhook(rawBody, hmac) {
+  if (!hmac) return false;
+  const expected = crypto.createHmac('sha256', shopifyApiSecret).update(rawBody).digest('base64');
+  return hmac.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(hmac), Buffer.from(expected));
+}
+
+function readRawBody(req, maximumBytes) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > maximumBytes) {
+        reject(Object.assign(new Error('Request body is too large.'), { status: 413 }));
+        req.resume();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+function redirect(res, location) {
+  res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' });
+  res.end();
+}
+
+function privacyPage() {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy Policy | SEBEI 360 MEDIA</title><style>body{margin:0;font:16px/1.7 Arial,sans-serif;color:#152238;background:#f4f7fb}main{max-width:850px;margin:40px auto;padding:32px;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(7,24,47,.08)}h1,h2{color:#07182f}a{color:#1678eb}</style></head><body><main><h1>Privacy Policy</h1><p>SEBEI 360 MEDIA respects privacy and processes only information needed to provide the app and its connected Shopify features.</p><h2>Shopify data</h2><p>When you install the app, Shopify authorizes our app to access the scopes selected during installation. We store the Shopify shop domain and offline access token securely in our application database so the app can operate for that store. We do not sell Shopify store data.</p><h2>Compliance requests</h2><p>We process mandatory Shopify privacy webhooks for customer data requests, customer erasure, shop erasure, and app uninstall. When a shop uninstalls the app, its stored access token is removed. Customer data requests are handled according to the information available to this app and applicable law.</p><h2>Contact</h2><p>For privacy questions or requests, contact the app owner through the support details shown on the Shopify app listing.</p><h2>Changes</h2><p>This policy may be updated as the app and its integrations change. The latest version is available at this URL.</p></main></body></html>`;
 }
 
 function decodeXml(value) {
@@ -1654,6 +1747,30 @@ function validateOrigin(req) {
 async function handleApi(req, res, url) {
   const user = getUser(req);
   const controlAdmin = getControlAdmin(req);
+
+  if (req.method === 'POST' && url.pathname === '/api/webhooks') {
+    let rawBody;
+    try {
+      rawBody = await readRawBody(req, 1024 * 1024);
+    } catch (error) {
+      if (error.status) return json(res, error.status, { error: error.message });
+      throw error;
+    }
+    if (!verifyShopifyWebhook(rawBody, String(req.headers['x-shopify-hmac-sha256'] || ''))) {
+      return json(res, 401, { error: 'Invalid Shopify webhook HMAC.' });
+    }
+    const topic = String(req.headers['x-shopify-topic'] || '').toLowerCase();
+    const shop = shopifyShop(req.headers['x-shopify-shop-domain']);
+    if (topic === 'app/uninstalled' && shop) {
+      db.prepare('DELETE FROM shopify_shops WHERE shop = ?').run(shop);
+    } else if (topic === 'shop/redact' && shop) {
+      db.prepare('DELETE FROM shopify_shops WHERE shop = ?').run(shop);
+    }
+    if (!['customers/data_request', 'customers/redact', 'shop/redact', 'app/uninstalled'].includes(topic)) {
+      return json(res, 200, { ok: true });
+    }
+    return json(res, 200, { ok: true });
+  }
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return json(res, 200, {
@@ -3600,7 +3717,6 @@ function serveFile(req, res, url) {
   res.writeHead(200, {
     'Content-Type': mimeTypes[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
     'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': "default-src 'self'; base-uri 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.openstreetmap.org; frame-ancestors 'none'; img-src 'self' data: https:; media-src 'self' https: blob:; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' ws: wss: https://www.youtube.com https://youtubei.googleapis.com https://raw.githubusercontent.com https://nominatim.openstreetmap.org https://router.project-osrm.org; object-src 'none'",
     'Cache-Control': ['index.html', 'workspace.js', 'music.js', 'tools.js', 'offline-library.js', 'service-worker.js', 'manifest.webmanifest', 'offline.html'].includes(path.basename(filePath))
       ? 'no-cache'
       : 'public, max-age=3600'
@@ -3610,14 +3726,74 @@ function serveFile(req, res, url) {
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  res.removeHeader('X-Frame-Options');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  const requestUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const requestedShop = shopifyShop(requestUrl.searchParams.get('shop'));
+  const frameAncestors = requestedShop
+    ? `https://${requestedShop} https://admin.shopify.com`
+    : 'https://*.myshopify.com https://admin.shopify.com';
+  res.setHeader('Content-Security-Policy',
+    "default-src 'self'; base-uri 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.openstreetmap.org; " +
+    `frame-ancestors ${frameAncestors}; img-src 'self' data: https:; media-src 'self' https: blob:; ` +
+    "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' ws: wss: https://www.youtube.com https://youtubei.googleapis.com https://raw.githubusercontent.com https://nominatim.openstreetmap.org https://router.project-osrm.org; object-src 'none'");
   if (process.env.NODE_ENV === 'production' && !allowInsecureLocal) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
   try {
-    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const url = requestUrl;
+    if (req.method === 'GET' && (url.pathname === '/auth' || url.pathname === '/api/auth')) {
+      const shop = shopifyShop(url.searchParams.get('shop'));
+      if (!shop) return json(res, 400, { error: 'A valid shop parameter is required.' });
+      if (!shopifyApiKey || !shopifyApiSecret || !shopifyScopes) {
+        return json(res, 503, { error: 'Shopify OAuth configuration is incomplete.' });
+      }
+      const state = crypto.randomBytes(24).toString('hex');
+      const authorize = new URL(`https://${shop}/admin/oauth/authorize`);
+      authorize.searchParams.set('client_id', shopifyApiKey);
+      authorize.searchParams.set('scope', shopifyScopes);
+      authorize.searchParams.set('redirect_uri', shopifyCallbackUrl(req));
+      authorize.searchParams.set('state', state);
+      res.setHeader('Set-Cookie', shopifyStateCookie(state));
+      return redirect(res, authorize.toString());
+    }
+    if (req.method === 'GET' && (url.pathname === '/auth/callback' || url.pathname === '/api/auth/callback')) {
+      const shop = shopifyShop(url.searchParams.get('shop'));
+      const code = String(url.searchParams.get('code') || '');
+      const state = String(url.searchParams.get('state') || '');
+      const expectedState = cookieValue(req, 'shopify_state');
+      if (!shop || !code || !state || state !== expectedState || !verifyShopifyHmac(url.searchParams)) {
+        return json(res, 400, { error: 'Invalid Shopify OAuth callback.' });
+      }
+      const tokenResponse = await fetch(`https://${shop}/admin/oauth/access_token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: shopifyApiKey, client_secret: shopifyApiSecret, code })
+      });
+      const tokenData = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokenData.access_token) {
+        console.error('Shopify OAuth token exchange failed:', tokenResponse.status, tokenData);
+        return json(res, 502, { error: 'Shopify OAuth token exchange failed.' });
+      }
+      db.prepare(`
+        INSERT INTO shopify_shops (shop, access_token, installed_at)
+        VALUES (?, ?, datetime('now'))
+        ON CONFLICT(shop) DO UPDATE SET access_token = excluded.access_token, installed_at = datetime('now')
+      `).run(shop, tokenData.access_token);
+      const host = String(url.searchParams.get('host') || '');
+      res.setHeader('Set-Cookie', 'shopify_state=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+      return redirect(res, `/?shop=${encodeURIComponent(shop)}&host=${encodeURIComponent(host)}`);
+    }
+    if (req.method === 'GET' && url.pathname === '/privacy') {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      return res.end(privacyPage());
+    }
     if (url.pathname.startsWith('/api/')) {
       if (!['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'].includes(req.method)) {
         return json(res, 405, { error: 'Method not allowed.' }, { Allow: 'GET, HEAD, POST, PATCH, DELETE' });
@@ -3778,7 +3954,7 @@ io.on('connection', socket => {
 });
 
 const port = Number(process.env.PORT || 3001);
-const host = process.env.HOST || '0.0.0.0';
+const host = process.env.BIND_HOST || process.env.HOST || '0.0.0.0';
 server.listen(port, host, () => {
   console.log(`SEBEI 360 MEDIA running at http://localhost:${port}`);
   if (host === '0.0.0.0') {
