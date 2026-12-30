@@ -664,18 +664,6 @@ function shopifyCallbackUrl(req) {
   return `${protocol}://${req.headers.host || 'localhost'}/api/auth/callback`;
 }
 
-function shopifyRedirectHost(req) {
-  try {
-    const configured = new URL(publicHost);
-    if (configured.protocol === 'https:' && configured.hostname !== 'localhost') {
-      return configured.host;
-    }
-  } catch {}
-  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
-  const protocol = forwardedProto === 'https' ? 'https' : 'http';
-  return new URL(`${protocol}://${req.headers.host || 'localhost'}`).host;
-}
-
 function shopifyHmac(value) {
   return crypto.createHmac('sha256', shopifyApiSecret).update(value).digest('hex');
 }
@@ -3767,12 +3755,19 @@ const server = http.createServer(async (req, res) => {
       if (!shop || !code || !state || state !== expectedState || !verifyShopifyHmac(url.searchParams)) {
         return json(res, 400, { error: 'Invalid Shopify OAuth callback.' });
       }
-      const tokenResponse = await fetch(`https://${shop}/admin/oauth/access_token`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ client_id: shopifyApiKey, client_secret: shopifyApiSecret, code })
-      });
-      const tokenData = await tokenResponse.json();
+      let tokenResponse;
+      let tokenData;
+      try {
+        tokenResponse = await fetch(`https://${shop}/admin/oauth/access_token`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ client_id: shopifyApiKey, client_secret: shopifyApiSecret, code })
+        });
+        tokenData = await tokenResponse.json();
+      } catch (error) {
+        console.error('Shopify OAuth token exchange request failed:', error);
+        return json(res, 502, { error: 'Shopify OAuth token exchange failed.' });
+      }
       if (!tokenResponse.ok || !tokenData.access_token) {
         console.error('Shopify OAuth token exchange failed:', tokenResponse.status, tokenData);
         return json(res, 502, { error: 'Shopify OAuth token exchange failed.' });
@@ -3954,7 +3949,9 @@ io.on('connection', socket => {
 });
 
 const port = Number(process.env.PORT || 3001);
-const host = process.env.BIND_HOST || process.env.HOST || '0.0.0.0';
+const configuredHost = process.env.HOST || '';
+const host = process.env.BIND_HOST ||
+  (/^https?:\/\//i.test(configuredHost) ? '0.0.0.0' : configuredHost || '0.0.0.0');
 server.listen(port, host, () => {
   console.log(`SEBEI 360 MEDIA running at http://localhost:${port}`);
   if (host === '0.0.0.0') {
