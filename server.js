@@ -19,7 +19,7 @@ const root = __dirname;
 const shopifyApiKey = process.env.SHOPIFY_API_KEY || '';
 const shopifyApiSecret = process.env.SHOPIFY_API_SECRET || '';
 const shopifyScopes = process.env.SCOPES || '';
-const publicHost = process.env.HOST || '';
+const publicUrl = process.env.PUBLIC_URL || process.env.PUBLIC_HOST || process.env.HOST || '';
 
 const databasePath = path.resolve(process.env.CONNECT_DB_PATH || path.join(root, 'data', 'connect.sqlite'));
 const mediaFilesDirectory = path.resolve(process.env.MEDIA_FILES_PATH ||
@@ -654,9 +654,19 @@ function shopifyStateCookie(state) {
 
 function shopifyCallbackUrl(req) {
   try {
-    const configured = new URL(publicHost);
-    if (configured.protocol === 'https:' && configured.hostname !== 'localhost') {
-      return `${configured.origin.replace(/\/$/, '')}/api/auth/callback`;
+    const configuredValue = String(publicUrl).trim();
+    if (configuredValue) {
+      const configured = new URL(/^https?:\/\//i.test(configuredValue)
+        ? configuredValue
+        : `https://${configuredValue}`);
+      if ((configured.protocol === 'https:' || configured.protocol === 'http:') &&
+          !['localhost', '127.0.0.1', '::1'].includes(configured.hostname)) {
+        return `${configured.origin.replace(/\/$/, '')}/api/auth/callback`;
+      }
+      if (configured.protocol === 'http:' &&
+          ['localhost', '127.0.0.1', '::1'].includes(configured.hostname)) {
+        return `${configured.origin.replace(/\/$/, '')}/api/auth/callback`;
+      }
     }
   } catch {}
   const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
@@ -3949,9 +3959,10 @@ io.on('connection', socket => {
 });
 
 const port = Number(process.env.PORT || 3001);
-const configuredHost = process.env.HOST || '';
-const host = process.env.BIND_HOST ||
-  (/^https?:\/\//i.test(configuredHost) ? '0.0.0.0' : configuredHost || '0.0.0.0');
+const configuredHost = String(process.env.HOST || '').trim();
+const bindHostCandidate = process.env.BIND_HOST ||
+  (/^(?:https?:\/\/|[^./:\s]+(?:\.[^./:\s]+)+)/i.test(configuredHost) ? '' : configuredHost);
+const host = bindHostCandidate || '0.0.0.0';
 server.listen(port, host, () => {
   console.log(`SEBEI 360 MEDIA running at http://localhost:${port}`);
   if (host === '0.0.0.0') {

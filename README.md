@@ -103,6 +103,7 @@ The hosting platform must provide:
 - HTTPS with a valid certificate.
 - Persistent disk for `CONNECT_DB_PATH`; do not use ephemeral container storage.
 - `PORT` and `HOST=0.0.0.0` environment variables, or accept the included defaults.
+- `PUBLIC_URL` when Shopify OAuth callback links must use a public HTTPS origin.
 - The four `CONTROL_ROOM_*` environment variables for administrator access.
 - A backup process for the SQLite database and regular restore tests.
 - `GEMINI_API_KEY` as a private environment value to enable Gemini AI with `gemini-2.5-flash`. Alternatively, configure the OpenAI-compatible `AI_API_URL` and `AI_API_KEY`; `AI_MODEL` defaults to `gpt-4o-mini`.

@@ -7,15 +7,14 @@ ENV CONNECT_DB_PATH=/var/lib/sebei360/connect.sqlite
 
 WORKDIR /app
 
-COPY package.json package-lock.json server.js ./
+COPY package.json package-lock.json server.js gemini-backend.js ./
 COPY index.html workspace.js music.js tools.js offline-library.js control-room.html offline.html splash.html manifest.webmanifest service-worker.js ./
 COPY icons ./icons
-COPY downloads ./downloads
 COPY resources ./resources
 
 RUN npm ci --omit=dev --ignore-scripts
 
-RUN mkdir -p /var/lib/sebei360
+RUN mkdir -p /app/downloads /var/lib/sebei360
 RUN chown -R node:node /app /var/lib/sebei360
 
 USER node

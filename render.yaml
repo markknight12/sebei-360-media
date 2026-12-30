@@ -13,6 +13,8 @@ services:
         sync: false
       - key: BIND_HOST
         value: 0.0.0.0
+      - key: PUBLIC_URL
+        sync: false
       - key: CONNECT_DB_PATH
         value: /var/lib/sebei360/connect.sqlite
       - key: CONTROL_ROOM_NAME
